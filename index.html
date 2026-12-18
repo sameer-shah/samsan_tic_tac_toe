@@ -3,23 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3x3:3x3 Tic-Tac-Toe</title>
+<title>SamSan Tic-Tac-Toe</title>
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
 <style>
+  :root {
+    --bg: #f5f7f4;
+    --ink: #1f2a24;
+    --muted: #6b7a70;
+    --green: #2f8f4e;
+    --cell: #e3f1e6;
+    --cell-hover: #cde7d3;
+    --line: #9fbfa8;
+    --accent: #f08a24;
+    --card: #ffffff;
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: url("bg1.png") center / cover fixed;
-    color: #333;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    padding: 20px 16px 8px;
+    text-align: center;
   }
   h1 {
     margin: 0;
-    padding: 12px;
-    color: #f0f0f0;
-    background: rgb(200, 100, 100);
-    text-align: center;
-    font-size: clamp(1.3rem, 4vw, 2rem);
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    letter-spacing: .5px;
   }
+  h1 span:first-child { color: var(--green); }
+  .nowrap { white-space: nowrap; }
   .toolbar {
     display: flex;
     justify-content: center;
@@ -27,147 +42,170 @@
     gap: 10px;
     padding: 12px;
   }
-  .toolbar button, dialog button {
+  button.action {
     font: inherit;
     font-weight: 600;
     padding: 8px 18px;
-    border: 0;
-    border-radius: 6px;
-    background: #f0f0f0;
-    color: #333;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+    transition: background .15s, border-color .15s;
   }
-  .toolbar button:hover, dialog button:hover { background: #fff; }
+  button.action:hover { background: var(--cell); border-color: var(--green); }
   #status {
     margin: 0 auto;
-    padding: 8px 14px;
-    width: fit-content;
-    max-width: 92vw;
+    min-height: 1.5em;
     text-align: center;
     font-weight: 600;
-    background: rgba(240, 240, 240, .9);
-    border-radius: 6px;
+    color: var(--muted);
   }
 
   .game {
     display: flex;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 24px;
     padding: 16px;
   }
   .player {
-    width: 180px;
+    width: 160px;
+    padding: 14px 10px;
     text-align: center;
-    border-radius: 8px;
-    padding-bottom: 10px;
-    background: rgba(240, 240, 240, .25);
-    transition: background .2s, transform .2s;
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: border-color .2s, transform .2s;
   }
   .player h2 {
     margin: 0 0 10px;
-    padding: 8px;
-    color: #f0f0f0;
-    background: rgb(200, 100, 100);
-    border-radius: 8px 8px 0 0;
-    font-size: 1.2rem;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    color: var(--muted);
   }
-  .player img { width: 140px; height: 140px; display: block; margin: 0 auto; }
-  .player.active { background: rgba(255, 165, 0, .7); transform: scale(1.04); }
+  .player img { width: 110px; height: 110px; display: block; margin: 0 auto; border-radius: 50%; }
+  .player.active { border-color: var(--accent); transform: translateY(-3px); }
+  .player.active h2 { color: var(--accent); }
   .player .badge {
     visibility: hidden;
     margin: 10px auto 0;
-    width: 140px;
-    padding: 6px;
+    padding: 4px 10px;
+    width: fit-content;
+    font-size: .85rem;
     font-weight: 700;
-    background: yellow;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
   }
   .player.winner .badge { visibility: visible; }
 
+  /* Fixed-size board: minmax(0, 1fr) tracks so marks never resize the grid */
   .board {
     --size: min(92vw, 540px);
     width: var(--size);
     height: var(--size);
+    flex: none;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    padding: 6px;
-    background: #000;
-    outline: 5px solid transparent;
-    outline-offset: 2px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+    background: var(--ink);
+    border-radius: 14px;
+    outline: 4px solid transparent;
+    outline-offset: 3px;
   }
-  .board.free { outline-color: rgb(250, 100, 0); }
+  .board.free { outline-color: var(--accent); }
   .sub {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 2px;
     padding: 4px;
-    background: rgb(100, 100, 100);
-    box-shadow: inset 0 0 0 4px rgb(100, 200, 100);
+    background: var(--line);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 4px var(--cell);
   }
-  .sub.target { box-shadow: inset 0 0 0 4px rgb(250, 100, 0); }
+  .sub.target { box-shadow: inset 0 0 0 4px var(--accent); }
   .cell {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
     padding: 0;
     border: 0;
-    background: rgb(100, 200, 100);
+    background: var(--cell);
     cursor: pointer;
   }
   .cell:disabled { cursor: default; }
-  .cell:not(:disabled):hover { background: rgb(140, 220, 140); }
-  .cell svg, .sub > svg { display: block; width: 100%; height: 100%; }
-  .sub > svg {
+  .cell:not(:disabled):hover { background: var(--cell-hover); }
+  .cell svg, .sub > svg {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
   }
-  .sub.decided .cell { opacity: .45; }
-  .sub.drawn { background: rgb(150, 150, 150); }
+  .sub.decided .cell { opacity: .35; }
+  .sub.drawn { background: #b9c2bc; }
 
   .banner {
     display: none;
     margin: 0 auto;
     width: fit-content;
-    padding: 10px 24px;
-    font-size: 1.4rem;
+    padding: 8px 22px;
+    font-size: 1.2rem;
     font-weight: 700;
-    background: orange;
-    border-radius: 6px;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
   }
   .banner.show { display: block; }
 
-  .logo { display: block; width: min(500px, 90vw); height: auto; margin: 24px auto; }
+  footer {
+    padding: 24px 16px 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  footer img { display: block; height: 44px; width: auto; margin: 6px auto 0; }
 
   dialog {
     max-width: min(560px, 92vw);
     border: 0;
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 20px 24px;
     line-height: 1.5;
+    color: var(--ink);
   }
-  dialog::backdrop { background: rgba(0, 0, 0, .5); }
-  dialog h2 { margin-top: 0; color: rgb(200, 100, 100); }
+  dialog::backdrop { background: rgba(0, 0, 0, .45); }
+  dialog h2 { margin-top: 0; color: var(--green); }
   dialog li { margin-bottom: 6px; }
 
   /* Board first on narrow screens, players side by side below it */
   @media (max-width: 960px) {
-    .board { order: -1; flex-basis: 100%; max-width: var(--size); margin: 0 auto; }
+    .board { order: -1; }
     .game { gap: 12px; }
-    .player { width: 140px; }
-    .player img { width: 90px; height: 90px; }
-    .player .badge { width: 100px; }
+    .board { margin-inline: calc((100% - var(--size)) / 2); }
+    .player { width: 130px; padding: 10px 6px; }
+    .player h2 { font-size: .85rem; letter-spacing: .5px; }
+    .player img { width: 72px; height: 72px; }
   }
 </style>
 </head>
 <body>
 
-<h1>Welcome to 3x3:3x3 Tic-Tac-Toe</h1>
+<header>
+  <h1>Welcome to <span>SamSan</span> <span class="nowrap">Tic-Tac-Toe</span></h1>
+</header>
 
 <div class="toolbar">
-  <button type="button" id="howToPlay">How to play</button>
-  <button type="button" id="newGame">New game</button>
+  <button type="button" class="action" id="howToPlay">How to play</button>
+  <button type="button" class="action" id="newGame">New game</button>
 </div>
 
 <p id="status" aria-live="polite"></p>
@@ -190,10 +228,13 @@
 
 <div class="banner" id="banner"></div>
 
-<img class="logo" src="ourLogo.png" alt="SamSan logo">
+<footer>
+  Ideas &amp; creation by
+  <img src="logo.svg" alt="SamSan">
+</footer>
 
 <dialog id="rules">
-  <h2>How to play</h2>
+  <h2>How to play 3x3:3x3</h2>
   <p>The board is a big 3×3 tic-tac-toe whose squares are themselves small 3×3 boards
      (81 cells in all). Two players take turns: Player 1 plays <b>O</b>, Player 2 plays <b>X</b>.</p>
   <ol>
@@ -209,7 +250,7 @@
     <li><b>Winning the game:</b> win three small boards in a row on the big board. If every
         small board is decided and nobody has a line, the match is drawn.</li>
   </ol>
-  <form method="dialog"><button>Got it</button></form>
+  <form method="dialog"><button class="action">Got it</button></form>
 </dialog>
 
 <script>
@@ -235,9 +276,9 @@
 
   function markSvg(value, stroke) {
     if (value === O) {
-      return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="${stroke}"/></svg>`;
+      return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="#2f8f4e" stroke-width="${stroke}"/></svg>`;
     }
-    return `<svg viewBox="0 0 100 100"><path d="M20 20L80 80M20 80L80 20" stroke="#000" stroke-width="${stroke}" stroke-linecap="round"/></svg>`;
+    return `<svg viewBox="0 0 100 100"><path d="M20 20L80 80M20 80L80 20" stroke="#1f2a24" stroke-width="${stroke}" stroke-linecap="round"/></svg>`;
   }
 
   function buildBoard() {
