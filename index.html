@@ -138,7 +138,7 @@
     white-space: nowrap;
     color: var(--muted);
   }
-  .player img { width: 110px; height: 110px; display: block; margin: 0 auto; border-radius: 50%; }
+  .player img { width: 110px; height: 110px; display: block; margin: 0 auto; }
   .player.active { border-color: var(--accent); transform: translateY(-3px); }
   .player.active h2 { color: var(--accent); }
   .player .badge {
@@ -289,7 +289,7 @@
 <div class="game">
   <section class="player" id="player1">
     <h2>PLAYER 1</h2>
-    <img id="img1" src="circle.png" alt="Player 1 plays O">
+    <img id="img1" src="player-o.svg" alt="Player 1 plays O">
     <div class="badge">WINNER</div>
   </section>
 
@@ -297,7 +297,7 @@
 
   <section class="player" id="player2">
     <h2>PLAYER 2</h2>
-    <img id="img2" src="cross.png" alt="Player 2 plays X">
+    <img id="img2" src="player-x.svg" alt="Player 2 plays X">
     <div class="badge">WINNER</div>
   </section>
 </div>
@@ -396,8 +396,8 @@
       subEls[s].querySelector(":scope > svg")?.remove();
       for (const btn of cellEls[s]) btn.innerHTML = "";
     }
-    imgs[0].src = "circle.png";
-    imgs[1].src = "cross.png";
+    imgs[0].src = "player-o.svg";
+    imgs[1].src = "player-x.svg";
     players.forEach(p => p.classList.remove("winner"));
     bannerEl.className = "banner";
     render();
@@ -442,7 +442,7 @@
     } else {
       const loser = 1 - winner;
       players[winner].classList.add("winner");
-      imgs[loser].src = loser === 0 ? "circleLose.png" : "crossLose.png";
+      imgs[loser].src = loser === 0 ? "player-o-lose.svg" : "player-x-lose.svg";
       statusEl.textContent = `Game over: Player ${winner + 1} wins!`;
       bannerEl.textContent = `Game Over: Player ${winner + 1} wins!`;
     }
