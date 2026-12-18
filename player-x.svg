@@ -1,19 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="X with skull and crossbones">
   <!-- Crossed bones forming the X -->
-  <g stroke="#d64541" stroke-width="12" stroke-linecap="round">
-    <path d="M22 22L98 98M98 22L22 98"/>
-  </g>
-  <g fill="#d64541">
+  <path d="M22 22L98 98M98 22L22 98" stroke="#222222" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#222222">
     <circle cx="14" cy="22" r="8"/><circle cx="22" cy="14" r="8"/>
     <circle cx="106" cy="22" r="8"/><circle cx="98" cy="14" r="8"/>
     <circle cx="14" cy="98" r="8"/><circle cx="22" cy="106" r="8"/>
     <circle cx="106" cy="98" r="8"/><circle cx="98" cy="106" r="8"/>
   </g>
-  <!-- Skull -->
+  <!-- Skull (filled white so the bones pass behind it) -->
   <path d="M60 30c-17 0-28 11-28 26 0 9 4 15 10 19v9h36v-9c6-4 10-10 10-19 0-15-11-26-28-26z"
-        fill="#ffffff" stroke="#1f2a24" stroke-width="4" stroke-linejoin="round"/>
-  <ellipse cx="49" cy="57" rx="7" ry="8" fill="#1f2a24"/>
-  <ellipse cx="71" cy="57" rx="7" ry="8" fill="#1f2a24"/>
-  <path d="M60 64l-4 8h8z" fill="#1f2a24"/>
-  <path d="M52 78v6M60 78v6M68 78v6" stroke="#1f2a24" stroke-width="3" stroke-linecap="round"/>
+        fill="#ffffff" stroke="#222222" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="49" cy="57" rx="7" ry="8" fill="#222222"/>
+  <ellipse cx="71" cy="57" rx="7" ry="8" fill="#222222"/>
+  <path d="M60 64l-4 8h8z" fill="#222222"/>
+  <path d="M52 78v6M60 78v6M68 78v6" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
 </svg>
