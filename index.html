@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SamSan Tic-Tac-Toe</title>
 <link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<script>
+  // Light/dark theme, set before first paint. Shares the "pref-theme" key with the rest of
+  // sameer-shah.github.io (same origin), so the choice carries across sites.
+  (function () {
+    var saved = localStorage.getItem("pref-theme");
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
 <style>
   :root {
     --bg: #f5f7f4;
@@ -16,6 +25,27 @@
     --line: #9fbfa8;
     --accent: #f08a24;
     --card: #ffffff;
+    --frame: #1f2a24;
+    --drawn: #b9c2bc;
+    --mark-o: #2f8f4e;
+    --mark-x: #1f2a24;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #161b18;
+    --ink: #e6ece8;
+    --muted: #97a69c;
+    --green: #5cc27f;
+    --cell: #243029;
+    --cell-hover: #2e3d34;
+    --line: #3d5044;
+    --accent: #f59a3c;
+    --card: #1f2622;
+    --frame: #0b0e0c;
+    --drawn: #3a423d;
+    --mark-o: #5cc27f;
+    --mark-x: #e6ece8;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   body {
@@ -24,8 +54,29 @@
     background: var(--bg);
     color: var(--ink);
   }
+  .corner {
+    position: absolute;
+    top: 14px;
+    right: 20px;
+    display: flex;
+    gap: 6px;
+  }
+  .corner a, .corner button {
+    display: inline-flex;
+    padding: 4px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .corner a:hover, .corner button:hover,
+  .corner a:focus-visible, .corner button:focus-visible { color: var(--ink); }
+  .corner svg { width: 22px; height: 22px; }
+  #theme-toggle .sun { display: none; }
+  :root[data-theme="dark"] #theme-toggle .sun { display: block; }
+  :root[data-theme="dark"] #theme-toggle .moon { display: none; }
   header {
-    padding: 20px 16px 8px;
+    padding: 20px 56px 8px;
     text-align: center;
   }
   h1 {
@@ -114,7 +165,7 @@
     grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 8px;
     padding: 8px;
-    background: var(--ink);
+    background: var(--frame);
     border-radius: 14px;
     outline: 4px solid transparent;
     outline-offset: 3px;
@@ -151,7 +202,9 @@
     pointer-events: none;
   }
   .sub.decided .cell { opacity: .35; }
-  .sub.drawn { background: #b9c2bc; }
+  .sub.drawn { background: var(--drawn); }
+  .mark-o { stroke: var(--mark-o); }
+  .mark-x { stroke: var(--mark-x); }
 
   .banner {
     display: none;
@@ -173,6 +226,7 @@
     font-size: .85rem;
   }
   footer img { display: block; height: 44px; width: auto; margin: 6px auto 0; }
+  :root[data-theme="dark"] footer img { filter: invert(1); }
 
   dialog {
     max-width: min(560px, 92vw);
@@ -181,6 +235,7 @@
     padding: 20px 24px;
     line-height: 1.5;
     color: var(--ink);
+    background: var(--card);
   }
   dialog::backdrop { background: rgba(0, 0, 0, .45); }
   dialog h2 { margin-top: 0; color: var(--green); }
@@ -198,6 +253,27 @@
 </style>
 </head>
 <body>
+
+<nav class="corner">
+  <a href="/" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    </svg>
+  </a>
+  <button id="theme-toggle" type="button" aria-label="Toggle dark theme" title="Toggle theme">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="5"></circle>
+      <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+    </svg>
+  </button>
+</nav>
 
 <header>
   <h1>Welcome to <span>SamSan</span> <span class="nowrap">Tic-Tac-Toe</span></h1>
@@ -276,9 +352,9 @@
 
   function markSvg(value, stroke) {
     if (value === O) {
-      return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="#2f8f4e" stroke-width="${stroke}"/></svg>`;
+      return `<svg viewBox="0 0 100 100"><circle class="mark-o" cx="50" cy="50" r="32" fill="none" stroke-width="${stroke}"/></svg>`;
     }
-    return `<svg viewBox="0 0 100 100"><path d="M20 20L80 80M20 80L80 20" stroke="#1f2a24" stroke-width="${stroke}" stroke-linecap="round"/></svg>`;
+    return `<svg viewBox="0 0 100 100"><path class="mark-x" d="M20 20L80 80M20 80L80 20" stroke-width="${stroke}" stroke-linecap="round"/></svg>`;
   }
 
   function buildBoard() {
@@ -389,6 +465,12 @@
         : `${who} to move: play in the orange board.`;
     }
   }
+
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("pref-theme", next);
+  });
 
   const rules = document.getElementById("rules");
   document.getElementById("howToPlay").addEventListener("click", () => rules.showModal());
